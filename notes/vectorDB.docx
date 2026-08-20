@@ -1,0 +1,539 @@
+1. What is a Vector Database?
+
+A vector database is a database optimized to store, index, and search high-dimensional vectors efficiently.
+
+In RAG:
+
+Document
+   ↓
+Chunking
+   ↓
+Embedding Model
+   ↓
+Vector
+   ↓
+Vector Database
+   ↓
+Similarity Search
+   ↓
+Top-K chunks
+
+Example:
+
+"How do I reset my password?"
+              ↓
+       [0.21, -0.42, ...]
+              ↓
+         Vector DB
+
+The database stores:
+
+Vector
++
+Original text / chunk
++
+Metadata
++
+ID
+2. Main Types of Vector Databases
+
+There isn't one universal classification, so for interviews I recommend classifying them by architecture/use case.
+
+Type	Examples	When to use
+Dedicated Vector DB	Qdrant, Milvus, Weaviate	Production RAG/search
+Cloud Vector DB / Managed	Pinecone	Want managed infrastructure
+Vector-capable existing DB	PostgreSQL + pgvector	Already using PostgreSQL
+Search Engine with Vector Search	Elasticsearch, OpenSearch	Need keyword + vector search
+Embedded / Local Vector Store	FAISS, Chroma	Prototypes, experiments, local apps
+Multi-modal / Advanced Vector DB	Milvus, Weaviate, Qdrant	Large-scale / complex retrieval
+3. Dedicated Vector Databases ⭐⭐⭐⭐⭐
+
+These are databases designed specifically around vector search.
+
+Important examples
+Qdrant
+Milvus
+Weaviate
+
+Typical architecture:
+
+Application
+    ↓
+Vector DB
+ ┌───────────────┐
+ │ Vector Index  │
+ │ Metadata      │
+ │ Payload       │
+ │ Filtering     │
+ └───────────────┘
+When to use
+
+Use a dedicated vector DB when:
+
+RAG is a core part of your application
+You have a large vector collection
+Need fast ANN search
+Need metadata filtering
+Need production scalability
+Need hybrid/vector retrieval
+4. Qdrant ⭐⭐⭐⭐⭐
+
+Since you're using Qdrant, know this especially well.
+
+Qdrant is a vector search engine/database designed for similarity search.
+
+It stores:
+
+Point
+ ├── ID
+ ├── Vector
+ └── Payload
+
+Example:
+
+ID: 123
+
+
+Vector:
+[0.12, 0.45, -0.32, ...]
+
+
+Payload:
+{
+  "text": "...",
+  "document": "policy.pdf",
+  "page": 12,
+  "section": "Authentication"
+}
+Important Qdrant concepts
+Collection
+Point
+Vector
+Payload
+Metadata filtering
+Similarity metrics
+HNSW
+Quantization
+Hybrid search
+Index
+
+Qdrant commonly uses:
+
+HNSW — Hierarchical Navigable Small World
+
+for approximate nearest-neighbor search.
+
+Query Vector
+     ↓
+    HNSW
+     ↓
+Candidate vectors
+     ↓
+Similarity
+     ↓
+Top-K
+When to use Qdrant
+
+Excellent for:
+
+RAG
+Semantic search
+Recommendation systems
+Production vector search
+Metadata-filtered retrieval
+5. Milvus ⭐⭐⭐⭐⭐
+
+Milvus is another dedicated vector database designed especially for large-scale vector workloads.
+
+Important concepts:
+
+Collections
+Partitions
+Vector indexes
+Metadata
+ANN search
+Distributed architecture
+Important indexes
+
+Depending on configuration, Milvus supports indexes such as:
+
+HNSW
+IVF_FLAT
+IVF_PQ
+IVF_SQ
+DiskANN
+When to use
+
+Particularly useful when:
+
+Very large vector datasets
+Distributed deployments
+High-scale retrieval
+Complex indexing requirements
+6. Weaviate ⭐⭐⭐⭐
+
+Weaviate is a vector database with strong support for semantic and hybrid search.
+
+Important capabilities:
+
+Vector search
+Keyword search
+Hybrid search
+Metadata filtering
+Schema
+Multi-modal capabilities
+When to use
+
+Good for:
+
+RAG
+Semantic search
+Hybrid search
+Multi-modal applications
+Applications where built-in higher-level search capabilities are useful
+7. Pinecone ⭐⭐⭐⭐⭐
+
+Pinecone is a managed vector database/service.
+
+The major distinction:
+
+Self-managed:
+
+
+You
+ ↓
+Infrastructure
+ ↓
+Vector DB
+
+versus:
+
+Pinecone
+
+
+You
+ ↓
+API
+ ↓
+Managed Vector DB
+
+You don't need to manage the underlying vector infrastructure yourself.
+
+When to use
+
+Choose a managed service when:
+
+You want fast development
+Don't want to manage infrastructure
+Need production scalability
+Want a hosted vector-search service
+Disadvantage
+Cost
+Vendor dependency
+Less infrastructure control than self-hosting
+8. PostgreSQL + pgvector ⭐⭐⭐⭐⭐
+
+This is very important for interviews.
+
+PostgreSQL can perform vector similarity search using the pgvector extension.
+
+PostgreSQL
+ ├── Normal relational data
+ │    ├── Users
+ │    ├── Orders
+ │    └── Products
+ │
+ └── Vector data
+      ├── Embeddings
+      └── Metadata
+When to use
+
+This is an excellent choice when your application already uses PostgreSQL.
+
+For example:
+
+Users
+Products
+Orders
+Documents
+Embeddings
+
+can all live in one database.
+
+Advantages
+Existing PostgreSQL ecosystem
+SQL
+ACID transactions
+Relational + vector data together
+Easier architecture
+When NOT ideal
+
+For extremely large, vector-heavy workloads, a dedicated vector DB may be more appropriate depending on the workload and operational requirements.
+
+9. Elasticsearch / OpenSearch ⭐⭐⭐⭐
+
+These are traditionally search engines, but they support vector search.
+
+This makes them especially useful for hybrid search.
+
+User Query
+    ↓
+ ┌──────────────┐
+ │              │
+ ↓              ↓
+Keyword       Vector
+Search        Search
+ │              │
+ └──────┬───────┘
+        ↓
+   Combined Results
+Keyword search
+
+Often based on:
+
+BM25
+
+Vector search
+
+Uses ANN/vector similarity methods.
+
+When to use
+
+Use this when you need:
+
+Keyword search
+Semantic search
+Filters
+Full-text search
+Hybrid retrieval
+
+For example, an enterprise search system might need:
+
+"Find documents containing the exact product code AX-204 that are also semantically relevant."
+
+Keyword + semantic search is better than pure vector search.
+
+10. FAISS ⭐⭐⭐⭐
+
+FAISS = Facebook AI Similarity Search
+
+Technically, FAISS is primarily a vector similarity search library, not a complete production database.
+
+This distinction is excellent to mention in interviews.
+
+It provides efficient vector indexes such as:
+
+Flat
+IVF
+PQ
+HNSW
+When to use
+
+Excellent for:
+
+Research
+Prototyping
+Local applications
+Benchmarking retrieval
+Large in-memory similarity search
+Not ideal when you need
+Full database functionality
+Persistent metadata management
+Distributed production infrastructure
+Rich filtering/database operations
+11. Chroma ⭐⭐⭐
+
+Chroma is a developer-friendly vector store/database often used for RAG prototypes.
+
+Good for:
+
+Learning RAG
+Local development
+Small applications
+Rapid prototyping
+
+It's easier to get started with than building a full production vector infrastructure.
+
+12. Important Vector Search Algorithms
+
+This is where your HNSW knowledge comes in.
+
+A vector DB generally needs an index to avoid comparing a query against every vector.
+
+Brute Force / Flat
+Query
+ ↓
+Compare against
+EVERY vector
+ ↓
+Calculate similarity
+ ↓
+Top-K
+
+Exact search.
+
+Advantage: Highest exactness.
+
+Disadvantage: Expensive for huge datasets.
+
+Use: Small datasets / evaluation / exact search.
+
+HNSW ⭐⭐⭐⭐⭐
+
+Hierarchical Navigable Small World
+
+Graph-based ANN algorithm.
+
+Conceptually:
+
+        Layer 2
+       A ─── D
+      /     /
+     B ─── C
+
+
+        ↓
+
+
+        Layer 1
+   A ─ B ─ C ─ D ─ E ─ F
+
+It navigates the graph to quickly find approximate nearest neighbors.
+
+Use when:
+
+Low latency matters
+High-dimensional dense vectors
+Dynamic updates are important
+Strong recall is required
+
+This is one of the most important algorithms for your RAG interviews.
+
+IVF
+
+Inverted File Index
+
+Conceptually:
+
+Vectors
+   ↓
+Clustering
+   ↓
+Centroids
+
+
+C1 → vectors
+C2 → vectors
+C3 → vectors
+C4 → vectors
+
+For a query:
+
+Query
+ ↓
+Find nearest centroid(s)
+ ↓
+Search only those clusters
+ ↓
+Top-K
+
+Instead of searching everything.
+
+Use when:
+
+Large datasets
+Need faster search
+Clustering-based indexing fits workload
+PQ — Product Quantization
+
+Compresses vectors into smaller representations.
+
+Original vector
+      ↓
+Split into subvectors
+      ↓
+Quantize each part
+      ↓
+Compressed representation
+
+Main benefit:
+
+Lower memory consumption.
+
+Trade-off:
+
+Some accuracy/recall can be lost.
+
+DiskANN
+
+Designed for efficient ANN search using SSD/disk-based storage.
+
+Useful when:
+
+Dataset is too large for RAM
+Very large-scale vector search
+Need memory efficiency
+13. Similarity Metrics
+
+Don't confuse these with indexing algorithms.
+
+Metric	Meaning	Common use
+Cosine Similarity	Measures angle between vectors	Text embeddings
+Dot Product / Inner Product	Measures vector alignment/magnitude	Retrieval models
+Euclidean Distance (L2)	Straight-line distance	General vector similarity
+
+For normalized vectors:
+
+Cosine similarity and dot product become closely related, which is why many embedding systems can use inner-product search with normalized embeddings.
+
+14. How to Choose a Vector DB
+
+This is probably the most useful interview question.
+
+Scenario 1 — Small RAG prototype
+Chroma / FAISS
+
+Why?
+
+Simple + quick experimentation.
+
+Scenario 2 — Production RAG
+Qdrant / Milvus / Weaviate
+
+Why?
+
+Dedicated vector search, filtering, indexing, scalability.
+
+Scenario 3 — Already using PostgreSQL
+PostgreSQL + pgvector
+
+Why?
+
+You can keep relational and vector data together.
+
+Scenario 4 — Need managed infrastructure
+Pinecone
+
+Why?
+
+You don't want to manage vector infrastructure yourself.
+
+Scenario 5 — Enterprise keyword + semantic search
+Elasticsearch / OpenSearch
+
+Why?
+
+BM25 + vector search + filtering + full-text capabilities.
+
+Scenario 6 — Huge-scale vector workload
+Milvus / Qdrant / specialized managed solution
+
+Choice depends on:
+
+Dataset size
+QPS
+latency target
+recall target
+filtering requirements
+infrastructure
+cost
