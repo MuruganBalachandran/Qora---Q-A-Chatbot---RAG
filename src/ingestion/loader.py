@@ -37,21 +37,21 @@ def load_and_clean_documents(data_dir: str = RAW_DATA_DIR) -> List[Document]:
         show_progress=True
     )
     
-    print("⏳ Loading raw documents...")
+    print("[*] Loading raw documents...")
     try:
         raw_documents = loader.load()
     except Exception as e:
-        print(f"⚠️ Error loading documents: {e}")
+        print(f"[!] Error loading documents: {e}")
         return []
         
     if not raw_documents:
-        print("⚠️ No PDFs found in the 'data/raw' directory. Please add some PDFs to test.")
+        print("[!] No PDFs found in the 'data/raw' directory. Please add some PDFs to test.")
         return []
         
-    print(f"✅ Loaded {len(raw_documents)} total pages across all PDFs.")
+    print(f"[+] Loaded {len(raw_documents)} total pages across all PDFs.")
     
     # Clean the documents
-    print("🧹 Cleaning document text...")
+    print("[*] Cleaning document text...")
     cleaned_documents = []
     for doc in raw_documents:
         cleaned_text = clean_text(doc.page_content)
@@ -60,7 +60,7 @@ def load_and_clean_documents(data_dir: str = RAW_DATA_DIR) -> List[Document]:
             cleaned_doc = Document(page_content=cleaned_text, metadata=doc.metadata)
             cleaned_documents.append(cleaned_doc)
         
-    print(f"✅ Data cleaning complete. Yielded {len(cleaned_documents)} clean pages.")
+    print(f"[+] Data cleaning complete. Yielded {len(cleaned_documents)} clean pages.")
     return cleaned_documents
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+Types of chunking :
+
+1. Fixed-Length Chunking : Splits the document into fixed-sized text blocks.
+2. Sentence-Level Chunking : Divides the text into individual sentences or groups of sentences.
+3. Paragraph-Level Chunking : Divides the text into paragraphs based on whitespace or line breaks.
+4. Semantic Chunking : Splits based on semantic boundaries, such as topics or themes.
+5. Section-Based Chunking : Uses structural elements like headings, subheadings, or table of contents to split the text.
+6. Recursive Character Chunking: recursively splits text and tries to preserve the context.
+7. Document Structure based : 

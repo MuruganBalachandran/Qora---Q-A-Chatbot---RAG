@@ -30,6 +30,11 @@ This project is built using a carefully selected stack designed for local infere
 **Why PyPDF over unstructured.io or others?**
 - **Lightweight:** For standard text-based study materials (PDFs), PyPDF is incredibly fast, reliable, and doesn't require heavy system dependencies like Tesseract OCR or Poppler, keeping the initial setup simple.
 
+### 6. Text Splitting (Chunking): Recursive Character Splitter
+**Why Recursive Splitting over Fixed-Length or Pure Semantic Chunking?**
+- **Context Preservation:** Unlike fixed-length chunking (which might slice a sentence perfectly in half), the recursive splitter intelligently tries to divide text at logical boundaries first (Paragraphs `\n\n` -> Sentences `\n` -> Words ` ` -> Characters `""`). 
+- **Efficiency:** While pure semantic chunking is powerful, running an embedding model just to figure out where to split the document is computationally heavy and slow. Recursive splitting is incredibly fast and yields 90% of the quality of semantic chunking for standard study materials.
+
 ## Project Flow
 Currently, we are building the backend piece by piece:
 1. **Initialization:** Project setup and LLM connection test (Current Step).
