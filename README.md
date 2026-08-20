@@ -23,8 +23,13 @@ This project is built using a carefully selected stack designed for local infere
 - **Developer Experience:** It integrates perfectly with LangChain and requires zero external servers or background processes to run locally.
 
 ### 4. Embeddings: Sentence-Transformers (HuggingFace)
-**Why HuggingFace embeddings over OpenAI/Ollama embeddings?**
-- **Speed & Efficiency:** The `sentence-transformers` library (using models like `all-MiniLM-L6-v2`) provides excellent retrieval accuracy while being lightweight enough to run quickly on a standard CPU, without tying up the LLM for embedding tasks.
+**Model Chosen:** `all-MiniLM-L6-v2`
+
+**Why this specific embedding model over others (like OpenAI or BGE-Large)?**
+- **Zero Cost & 100% Local:** Unlike OpenAI's `text-embedding-3`, this model runs entirely on your local machine, guaranteeing privacy and completely eliminating API costs.
+- **CPU Optimized (Lightweight):** The model is incredibly small (~80MB). It is designed to be blazingly fast even on a standard CPU, meaning you don't need an expensive GPU just to convert text into vectors.
+- **High Dimensional Efficiency:** It outputs vectors in 384 dimensions. While larger models (like `BGE-large`) output 1024+ dimensions, `all-MiniLM-L6-v2` retains over 90% of the retrieval accuracy of those massive models while taking up a fraction of the memory.
+- **Task Separation:** Using a dedicated HuggingFace model frees up Ollama. We don't have to tie up our text-generation LLM (Llama 3) with the heavy workload of embedding thousands of chunks.
 
 ### 5. Document Ingestion: PyPDF
 **Why PyPDF over unstructured.io or others?**

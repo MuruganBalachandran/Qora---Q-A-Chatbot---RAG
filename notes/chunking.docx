@@ -1,0 +1,500 @@
+Types of Chunking :
+
+1. Fixed-Length Chunking
+
+Definition:
+Splits a document into chunks of a fixed number of characters or tokens.
+
+Algorithm / Technique:
+
+Fixed-size splitting
+Sliding Window
+Chunk overlap
+
+Workflow:
+
+Document
+   ↓
+Choose chunk size
+   ↓
+Split every N characters/tokens
+   ↓
+Apply overlap
+   ↓
+Chunks
+
+Example:
+
+Chunk size = 500 tokens
+Overlap = 50 tokens
+
+
+Chunk 1 → 1–500
+Chunk 2 → 451–950
+Chunk 3 → 901–1400
+
+Advantages:
+
+Simple and fast
+Easy to implement
+Predictable chunk size
+Low computational cost
+
+Disadvantages:
+
+Can split sentences or concepts
+May lose semantic context
+Not aware of document structure
+
+Best suited for:
+Simple documents, baseline RAG systems, large-scale ingestion.
+
+2. Token-Based Chunking
+
+Definition:
+Splits text according to a maximum number of tokens rather than characters.
+
+Algorithm / Technique:
+
+Tokenization
+BPE / WordPiece / SentencePiece
+Fixed token window
+Sliding window with overlap
+
+Workflow:
+
+Text
+ ↓
+Tokenizer
+ ↓
+Tokens
+ ↓
+Fixed token window
+ ↓
+Chunks
+
+Example:
+
+Maximum = 512 tokens
+Overlap = 50 tokens
+
+
+Chunk 1 → 0–512
+Chunk 2 → 462–974
+
+Advantages:
+
+Directly aligned with LLM context limits
+Better control over token consumption
+Useful for controlling inference cost
+
+Disadvantages:
+
+Requires tokenization
+Can still break semantic boundaries
+Token counts vary depending on tokenizer
+
+Best suited for:
+LLM-based RAG systems where context-window and token cost matter.
+
+3. Sentence-Level Chunking
+
+Definition:
+Splits documents into individual sentences or groups of sentences.
+
+Algorithm / Technique:
+Sentence Boundary Detection (SBD)
+
+Common approaches:
+
+Rule/regex-based splitting
+NLP sentence tokenizers
+Statistical sentence segmentation
+
+Workflow:
+
+Document
+ ↓
+Sentence Boundary Detection
+ ↓
+Sentences
+ ↓
+Group sentences
+ ↓
+Chunks
+
+Example:
+
+S1 + S2 + S3 → Chunk 1
+S4 + S5 + S6 → Chunk 2
+
+Advantages:
+
+Preserves complete sentences
+Better context than arbitrary character splitting
+Good retrieval precision
+
+Disadvantages:
+
+Individual sentences may be too small
+A concept may span multiple sentences
+Chunk size can vary significantly
+
+Best suited for:
+Articles, FAQs, documentation and natural-language text.
+
+4. Paragraph-Level Chunking
+
+Definition:
+Splits the document according to paragraph boundaries.
+
+Algorithm / Technique:
+
+Delimiter-based splitting
+Whitespace/line-break detection
+Regex-based splitting
+
+Typical delimiter:
+
+\n\n
+
+Workflow:
+
+Document
+ ↓
+Detect paragraph boundaries
+ ↓
+Paragraphs
+ ↓
+Chunks
+
+Advantages:
+
+Naturally preserves author's organization
+Simple and fast
+Usually preserves coherent ideas
+
+Disadvantages:
+
+Paragraph lengths can vary greatly
+Large paragraphs may exceed context limits
+Small paragraphs may provide insufficient context
+
+Best suited for:
+Well-formatted articles, reports and text documents.
+
+5. Recursive Character Chunking ⭐
+
+Definition:
+Recursively splits text using a hierarchy of separators, attempting to preserve larger natural boundaries before using smaller ones.
+
+Algorithm / Technique:
+Recursive hierarchical separator splitting
+
+Typical separators:
+
+1. \n\n  → paragraph
+2. \n    → line
+3. " "  → word
+4. ""   → character
+
+Workflow:
+
+Document
+ ↓
+Try paragraph separator
+ ↓
+Still too large?
+ ↓
+Try line separator
+ ↓
+Still too large?
+ ↓
+Try word separator
+ ↓
+Still too large?
+ ↓
+Character splitting
+
+Example:
+
+Document
+   ↓
+Paragraph
+   ↓
+Sentence/Line
+   ↓
+Word
+   ↓
+Character
+
+Advantages:
+
+Preserves natural boundaries better than fixed-size splitting
+Simple compared with semantic chunking
+Good balance between quality and computational cost
+Common baseline for RAG
+
+Disadvantages:
+
+Not truly semantic
+A topic can still be split across chunks
+Separator hierarchy needs configuration
+
+Best suited for:
+General-purpose RAG and mixed text documents.
+
+Interview point:
+Recursive splitting is usually a strong baseline when you want good context preservation without the computational cost of semantic chunking.
+
+6. Semantic Chunking ⭐
+
+Definition:
+Creates chunks based on the semantic similarity of neighboring sentences or text segments rather than fixed character/token boundaries.
+
+Algorithm / Technique:
+
+Embedding generation
+Cosine similarity
+Similarity threshold
+Breakpoint detection
+Sometimes clustering/change-point detection
+
+Workflow:
+
+Document
+ ↓
+Split into sentences
+ ↓
+Generate embeddings
+ ↓
+Calculate similarity
+ ↓
+Detect semantic breakpoints
+ ↓
+Create chunks
+
+Example:
+
+S1 ─ S2 ─ S3
+ │    │    │
+High semantic similarity
+
+
+        ↓ topic change
+
+
+S4 ─ S5 ─ S6
+High semantic similarity
+
+A significant similarity drop can indicate a new topic.
+
+Advantages:
+
+Better semantic coherence
+Reduces arbitrary topic boundaries
+Can improve retrieval quality
+
+Disadvantages:
+
+More computationally expensive
+Requires embeddings
+More complex
+Threshold selection can affect results
+
+Best suited for:
+Long documents containing multiple topics or sections where semantic boundaries matter.
+
+7. Section-Based Chunking
+
+Definition:
+Splits documents according to logical sections such as headings and subheadings.
+
+Algorithm / Technique:
+
+Heading detection
+TOC parsing
+Regex
+Hierarchical tree construction
+Markdown/HTML parsing
+
+Example:
+
+# Authentication
+    ## JWT
+    ## OAuth
+
+
+# Database
+    ## PostgreSQL
+    ## MongoDB
+
+Possible chunks:
+
+Authentication
+ ├── JWT
+ └── OAuth
+
+
+Database
+ ├── PostgreSQL
+ └── MongoDB
+
+Advantages:
+
+Preserves document hierarchy
+Strong contextual boundaries
+Useful for technical documentation
+
+Disadvantages:
+
+Depends on good document structure
+Poorly formatted documents are difficult
+Sections can be very large
+
+Best suited for:
+Technical documentation, manuals, policies, books and structured reports.
+
+8. Document-Structure-Based Chunking ⭐
+
+Definition:
+Uses the underlying structure and layout of the document instead of treating it as plain text.
+
+Algorithm / Technique:
+
+HTML DOM parsing
+Markdown AST parsing
+PDF layout analysis
+Document XML parsing
+Table/list/code-block detection
+Layout-aware document parsing
+
+Workflow:
+
+Document
+ ↓
+Document parser
+ ↓
+Identify structural elements
+ ↓
+Heading / paragraph / table / list / code
+ ↓
+Structure-aware chunks
+
+Example:
+
+PDF
+├── Heading
+├── Paragraph
+├── Table
+├── List
+└── Code Block
+
+Advantages:
+
+Preserves document structure
+Prevents tables/code/lists from being arbitrarily split
+Better for complex documents
+
+Disadvantages:
+
+More complex
+Requires format-specific parsing
+PDF extraction can be challenging
+
+Best suited for:
+PDFs, HTML, Markdown, technical documents and enterprise documents.
+
+9. Hierarchical / Parent-Child Chunking ⭐
+
+Definition:
+Creates multiple levels of chunks, usually small child chunks for retrieval and larger parent chunks for context.
+
+Algorithm / Technique:
+Hierarchical splitting / Parent-Child retrieval.
+
+Workflow:
+
+Document
+   ↓
+Parent Sections
+   ↓
+Child Chunks
+   ↓
+Embed child chunks
+   ↓
+Vector Search
+   ↓
+Retrieve child
+   ↓
+Fetch parent context
+   ↓
+LLM
+
+Example:
+
+Parent: Authentication
+
+
+ ├── Child 1: JWT introduction
+ ├── Child 2: JWT generation
+ ├── Child 3: JWT validation
+ └── Child 4: JWT expiration
+
+If the query matches Child 3, the system can provide the child plus its parent section.
+
+Advantages:
+
+High retrieval precision
+Preserves broader context
+Useful for long documents
+Separates retrieval granularity from generation context
+
+Disadvantages:
+
+More complex architecture
+More storage
+Requires parent-child relationship management
+
+Best suited for:
+Large technical documents, books, enterprise knowledge bases and advanced RAG.
+
+10. LLM-Based / Agentic Chunking
+
+Definition:
+Uses an LLM to identify meaningful boundaries and create semantically coherent chunks.
+
+Algorithm / Technique:
+
+LLM-based topic detection
+Boundary classification
+Topic segmentation
+LLM-assisted summarization/metadata generation
+
+Workflow:
+
+Document
+ ↓
+LLM analyzes content
+ ↓
+Identifies topic boundaries
+ ↓
+Creates logical chunks
+ ↓
+Chunks + metadata
+
+Advantages:
+
+Can understand complex semantic relationships
+Highly flexible
+Can generate useful metadata
+
+Disadvantages:
+
+Expensive
+Slow
+Less deterministic
+Difficult to scale to very large datasets
+
+Best suited for:
+High-value documents where chunk quality is more important than ingestion cost.

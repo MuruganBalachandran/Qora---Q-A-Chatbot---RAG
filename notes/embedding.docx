@@ -1,0 +1,471 @@
+1. What is an Embedding Model?
+
+An embedding model converts text into a numerical vector that captures its semantic meaning.
+
+"How do I reset my password?"
+              ↓
+       Embedding Model
+              ↓
+[0.12, -0.43, 0.87, ...]
+              ↓
+        Vector
+
+Semantically similar text should produce vectors that are close together in vector space.
+
+2. Main Types of Embedding Models
+Type	Examples	Importance
+Word Embeddings	Word2Vec, GloVe, FastText	⭐⭐⭐
+Contextual Embeddings	ELMo	⭐⭐
+Transformer-based Embeddings	BERT, RoBERTa	⭐⭐⭐⭐
+Sentence Embeddings	Sentence-BERT (SBERT)	⭐⭐⭐⭐⭐
+Dense Retrieval Embeddings	DPR, Contriever	⭐⭐⭐⭐
+Modern General Embeddings	E5, BGE, GTE	⭐⭐⭐⭐⭐
+API/Commercial Embeddings	OpenAI, Gemini, Cohere	⭐⭐⭐⭐⭐
+Multilingual Embeddings	multilingual-E5, BGE-M3	⭐⭐⭐⭐
+Code Embeddings	CodeBERT, UniXcoder	⭐⭐⭐
+Sparse Embeddings	SPLADE	⭐⭐⭐
+
+For a RAG interview, you don't need to deeply study every historical model. Focus mainly on:
+
+SBERT → E5 → BGE → GTE → OpenAI → Gemini → Cohere → BGE-M3
+
+3. Word2Vec
+
+Definition:
+Word2Vec learns vector representations of individual words based on their surrounding context.
+
+Algorithms
+
+Two major architectures:
+
+CBOW — Continuous Bag of Words
+Skip-gram
+CBOW
+
+Predicts the target word from surrounding words.
+
+"The cat ___ on the mat"
+
+
+Context:
+The + cat + on + the + mat
+              ↓
+          predict "sat"
+Skip-gram
+
+Predicts surrounding words from a target word.
+
+"cat"
+ ↓
+predict:
+the
+sat
+on
+Advantages
+Simple
+Computationally efficient
+Captures word-level relationships
+Disadvantages
+One vector per word
+Cannot properly handle polysemy
+No sentence-level representation
+Poor fit for modern RAG
+
+RAG relevance: Low today.
+
+4. GloVe
+
+Definition:
+GloVe (Global Vectors) learns word embeddings using global word co-occurrence statistics.
+
+Core technique
+
+Build a word-context co-occurrence matrix.
+
+Corpus
+ ↓
+Count word co-occurrences
+ ↓
+Co-occurrence matrix
+ ↓
+Factorization / optimization
+ ↓
+Word vectors
+Advantage
+
+Uses global statistical information.
+
+Disadvantage
+
+Like Word2Vec, it produces static word embeddings.
+
+RAG relevance: Low.
+
+5. FastText
+
+Definition:
+FastText extends Word2Vec by representing words using character n-grams.
+
+Example:
+
+"playing"
+
+
+Character pieces:
+pla
+lay
+ayi
+yin
+ing
+...
+
+This helps with:
+
+Rare words
+Misspellings
+Morphologically rich languages
+Out-of-vocabulary words
+
+RAG relevance: Mostly historical/low compared with modern transformer embeddings.
+
+6. BERT Embeddings ⭐⭐⭐⭐
+
+BERT uses a Transformer architecture to produce contextual representations.
+
+Unlike Word2Vec:
+
+bank → one static vector
+
+BERT can understand:
+
+"I deposited money in the bank."
+                 ↓
+          financial bank
+
+
+"I sat near the river bank."
+                 ↓
+          river bank
+
+The representation changes based on context.
+
+Architecture
+Text
+ ↓
+Tokenizer
+ ↓
+Token Embeddings
+ ↓
+Transformer Encoder
+ ↓
+Contextual Representations
+Important point
+
+BERT was not originally designed as a dedicated sentence embedding model.
+
+This is why models such as SBERT became important.
+
+7. Sentence-BERT (SBERT) ⭐⭐⭐⭐⭐
+
+Definition:
+SBERT modifies BERT-style architectures to produce useful sentence-level embeddings.
+
+Architecture
+Sentence
+   ↓
+Transformer Encoder
+   ↓
+Pooling
+   ↓
+Fixed-size Vector
+
+Example:
+
+"I want to reset my password."
+              ↓
+            SBERT
+              ↓
+       [0.21, -0.34, ...]
+
+Another sentence:
+
+"How can I change my password?"
+              ↓
+            SBERT
+              ↓
+       [0.19, -0.31, ...]
+
+Their vectors should be close.
+
+Similarity
+
+Usually:
+
+Cosine similarity
+
+cos(A,B)=
+∣∣A∣∣∣∣B∣∣
+A⋅B
+	​
+
+Why important?
+
+SBERT made Transformer models much more practical for:
+
+Semantic search
+Similarity
+Clustering
+Retrieval
+
+RAG relevance: Very high.
+
+8. DPR — Dense Passage Retrieval ⭐⭐⭐⭐
+
+DPR was designed specifically for information retrieval.
+
+It uses separate encoders:
+
+Question                 Passage
+   ↓                        ↓
+Question Encoder       Passage Encoder
+   ↓                        ↓
+Query Vector            Document Vector
+          \              /
+           \            /
+            Similarity
+
+The goal is to make relevant query-document pairs close in vector space.
+
+Important concept
+
+Bi-encoder architecture
+
+This makes retrieval efficient because document embeddings can be generated offline.
+
+9. E5 ⭐⭐⭐⭐⭐
+
+E5 is a family of modern text embedding models designed for general-purpose retrieval.
+
+Examples include:
+
+e5-small
+e5-base
+e5-large
+multilingual E5 variants
+Important technique
+
+E5 commonly uses prefixes such as:
+
+query: What is machine learning?
+
+
+passage: Machine learning is a branch of AI...
+
+The model learns to place queries and relevant passages close together.
+
+Why useful for RAG?
+Strong retrieval performance
+Good semantic representation
+Multiple model sizes
+Open-source variants available
+
+RAG relevance: Very high.
+
+10. BGE — BAAI General Embedding ⭐⭐⭐⭐⭐
+
+BGE is another major family of modern embedding models.
+
+Examples:
+
+BGE-small
+BGE-base
+BGE-large
+BGE-M3
+Architecture
+
+Transformer-based encoder → embedding vector.
+
+BGE-M3
+
+Particularly interesting because it supports multiple retrieval modes, including:
+
+Dense retrieval
+Sparse retrieval
+Multi-vector retrieval
+
+and supports multilingual use cases.
+
+RAG relevance: Very high.
+
+11. GTE ⭐⭐⭐⭐
+
+GTE = General Text Embeddings
+
+Examples:
+
+GTE-small
+GTE-base
+GTE-large
+
+Designed for tasks such as:
+
+Semantic search
+Retrieval
+Text similarity
+Clustering
+
+It is another strong general-purpose embedding family.
+
+12. OpenAI Embeddings ⭐⭐⭐⭐⭐
+
+OpenAI provides dedicated embedding models for semantic search and related applications.
+
+The important concept isn't the internal model name as much as the workflow:
+
+Document chunk
+      ↓
+OpenAI Embedding API
+      ↓
+Dense vector
+      ↓
+Vector DB
+
+For RAG:
+
+Query
+ ↓
+Same embedding model
+ ↓
+Query vector
+ ↓
+Vector similarity
+ ↓
+Relevant chunks
+Important interview point
+
+The query and document should generally be embedded using the same embedding space/model so their vectors are comparable.
+
+13. Gemini Embeddings ⭐⭐⭐⭐⭐
+
+Google's Gemini ecosystem also provides embedding models.
+
+Useful for:
+
+Semantic search
+RAG
+Classification
+Clustering
+Recommendation
+
+Typical architecture:
+
+Document
+ ↓
+Gemini Embedding Model
+ ↓
+Vector
+ ↓
+Qdrant / Pinecone / etc.
+
+For your project, if you're using a Gemini embedding model, be ready to explain:
+
+Why you selected it
+Vector dimensionality
+Similarity metric
+Query/document embedding
+Cost
+Latency
+Retrieval quality
+Why it fits your data
+14. Cohere Embeddings ⭐⭐⭐⭐
+
+Cohere provides embedding models optimized for retrieval and multilingual use cases.
+
+A useful concept here is embedding models designed specifically around retrieval rather than generic language representations.
+
+Cohere also has strong integration with reranking, so a common architecture is:
+
+Cohere Embedding
+       ↓
+Vector Search
+       ↓
+Cohere Reranker
+       ↓
+LLM
+15. Multilingual Embedding Models ⭐⭐⭐⭐
+
+These are designed to map multiple languages into a shared semantic vector space.
+
+Examples:
+
+multilingual-E5
+BGE-M3
+multilingual SBERT
+Cohere multilingual embeddings
+
+Example:
+
+"How do I reset my password?"
+              ↓
+        Vector Space
+              ↑
+"எனது கடவுச்சொல்லை எப்படி மாற்றுவது?"
+
+Ideally, semantically equivalent sentences in different languages have nearby vectors.
+
+Useful for:
+
+Multilingual RAG
+Global knowledge bases
+Cross-language search
+16. Code Embeddings
+
+Specialized models can represent source code.
+
+Examples:
+
+CodeBERT
+UniXcoder
+GraphCodeBERT
+
+Useful for:
+
+Code
+ ↓
+Embedding
+ ↓
+Vector DB
+ ↓
+Semantic code search
+
+For example:
+
+"Find functions that handle JWT authentication."
+
+The system can retrieve relevant code even if the exact words aren't present.
+
+17. Sparse Embeddings ⭐⭐⭐
+
+Most RAG systems you're learning initially use dense embeddings.
+
+But there are also sparse neural embeddings.
+
+Example:
+
+SPLADE
+
+SPLADE uses a Transformer-based approach to create sparse representations that preserve important lexical information.
+
+Conceptually:
+
+Dense:
+[0.21, 0.43, -0.11, ...]
+
+versus sparse:
+
+password: 0.8
+authentication: 0.7
+jwt: 0.6
+...
+
+This can be useful for combining semantic and lexical retrieval.
