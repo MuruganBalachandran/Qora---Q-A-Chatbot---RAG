@@ -4,8 +4,9 @@ from typing import List
 from langchain_community.document_loaders import PyPDFLoader, DirectoryLoader
 from langchain_core.documents import Document
 
-# Define the path to the raw data folder
-RAW_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "raw")
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from config import settings
 
 def clean_text(text: str) -> str:
     """
@@ -23,7 +24,7 @@ def clean_text(text: str) -> str:
     # 3. Strip leading and trailing whitespace
     return text.strip()
 
-def load_and_clean_documents(data_dir: str = RAW_DATA_DIR) -> List[Document]:
+def load_and_clean_documents(data_dir: str = settings.RAW_DATA_DIR) -> List[Document]:
     """
     Loads all PDF documents from the raw data directory and cleans their text content.
     """
@@ -62,13 +63,3 @@ def load_and_clean_documents(data_dir: str = RAW_DATA_DIR) -> List[Document]:
         
     print(f"[+] Data cleaning complete. Yielded {len(cleaned_documents)} clean pages.")
     return cleaned_documents
-
-if __name__ == "__main__":
-    docs = load_and_clean_documents()
-    if docs:
-        print("\n--- Preview of First Cleaned Page ---")
-        print(f"Source: {docs[0].metadata.get('source')}")
-        print("-" * 40)
-        preview = docs[0].page_content[:500]
-        print(preview + "..." if len(docs[0].page_content) > 500 else preview)
-        print("-" * 40)
