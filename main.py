@@ -1,28 +1,67 @@
-from langchain_community.llms import Ollama
+import sys
+import os
+
+# Add the root directory to the python path
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from src.retrieval.retriever import VectorRetriever
+from src.generation.generator import RAGGenerator
 
 def main():
-    print("--- General Q&A RAG Chatbot ---")
-    print("Phase: Initialization & Setup Complete")
-    print("No frontend is being used currently; we will build the backend flow first.\n")
-    print("Initializing Ollama...")
+    print("==================================================")
+    print("      Welcome to Qora - Local RAG Chatbot!        ")
+    print("==================================================")
+    print("[*] Initializing system...")
     
-    # Initialize the local LLM using Ollama. 
-    # Note: Make sure Ollama is installed on your machine and you have pulled a model.
-    # For example: `ollama run llama3`
-    llm = Ollama(model="llama3")
-    
-    print("Ollama initialized successfully.")
-    print("Testing basic generation (this might take a moment if the model is loading)...")
-    
+    # Initialize the Retriever (Connecting to ChromaDB)
     try:
-        response = llm.invoke("Say 'Hello, I am ready!' if you can read this.")
-        print(f"\nResponse from local LLM:\n{response}")
+        retriever = VectorRetriever(k=3)
+        if not retriever.vectorstore:
+            print("\n[!] Please run '.\\ingest.ps1' to build your database first.")
+            return
     except Exception as e:
-        print(f"\n[ERROR] Failed to connect to Ollama. Details:\n{e}")
-        print("\nPlease ensure:")
-        print("1. Ollama is installed (https://ollama.com/)")
-        print("2. The Ollama app/service is currently running.")
-        print("3. You have pulled the 'llama3' model (run 'ollama pull llama3' in terminal).")
+        print(f"\n[!] Error initializing Retriever: {e}")
+        return
+
+    # Initialize the Generator (Connecting to Ollama)
+    try:
+        generator = RAGGenerator(model_name="llama3")
+    except Exception as e:
+        print(f"\n[!] Error initializing Generator: {e}")
+        print("[!] Ensure Ollama is installed and running on your machine.")
+        return
+        
+    print("\n[+] System Ready! Type 'exit' or 'quit' to close.")
+    print("--------------------------------------------------")
+    
+    while True:
+        # 1. Get user query
+        query = input("\n👤 You: ")
+        
+        if query.lower() in ['exit', 'quit']:
+            print("Goodbye!")
+            break
+            
+        if not query.strip():
+            continue
+            
+        # 2. Retrieve relevant chunks
+        print("🔍 Searching documents...")
+        chunks = retriever.retrieve(query)
+        
+        if chunks:
+            print(f"✅ Found {len(chunks)} relevant chunks.")
+        
+        # 3. Generate answer
+        print("🧠 Generating answer...\n")
+        try:
+            answer = generator.generate_answer(chunks, query)
+            print("🤖 Qora:")
+            print(answer)
+            print("-" * 50)
+        except Exception as e:
+            print(f"[!] Error generating answer: {e}")
+            print("[!] Please ensure the Ollama app is running in the background.")
 
 if __name__ == "__main__":
     main()
