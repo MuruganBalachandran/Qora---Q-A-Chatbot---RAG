@@ -15,12 +15,20 @@ def main():
     
     # Initialize the Retriever (Connecting to ChromaDB)
     try:
-        retriever = VectorRetriever(k=3)
+        retriever = VectorRetriever(k=10) # Grab 10 chunks initially
         if not retriever.vectorstore:
             print("\n[!] Please run '.\\ingest.ps1' to build your database first.")
             return
     except Exception as e:
         print(f"\n[!] Error initializing Retriever: {e}")
+        return
+
+    # Initialize the Reranker (Cross-Encoder)
+    try:
+        from src.reranking.cross_encoder import LocalReranker
+        reranker = LocalReranker(top_n=3) # Filter down to the best 3 chunks
+    except Exception as e:
+        print(f"\n[!] Error initializing Reranker: {e}")
         return
 
     # Initialize the Generator (Connecting to Ollama)
@@ -45,14 +53,19 @@ def main():
         if not query.strip():
             continue
             
-        # 2. Retrieve relevant chunks
-        print("🔍 Searching documents...")
+        # 2. Retrieve relevant chunks (Fast Vector Search)
+        print("🔍 Searching documents (Vector Search)...")
         chunks = retriever.retrieve(query)
         
         if chunks:
-            print(f"✅ Found {len(chunks)} relevant chunks.")
+            print(f"✅ Found {len(chunks)} potential chunks.")
+            
+            # 3. Rerank the chunks (Deep Semantic Scoring)
+            print("⚖️ Reranking chunks (Cross-Encoder)...")
+            chunks = reranker.rerank(query, chunks)
+            print(f"✅ Selected the Top {len(chunks)} best chunks.")
         
-        # 3. Generate answer
+        # 4. Generate answer
         print("🧠 Generating answer...\n")
         try:
             answer = generator.generate_answer(chunks, query)
